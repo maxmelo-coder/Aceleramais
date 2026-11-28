@@ -189,7 +189,7 @@ export default async function LibraryHomePage() {
         </div>
 
         {(programs ?? []).length === 0 && (
-          <p className="mt-8 text-sm text-bib-text-light-muted">Nenhum programa cadastrado ainda.</p>
+          <p className="mt-8 text-sm text-bib-text-light-muted">Nenhum programa disponível para este acesso ainda.</p>
         )}
       </section>
     </div>

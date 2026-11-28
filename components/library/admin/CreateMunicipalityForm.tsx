@@ -6,13 +6,14 @@ import {
   createMunicipalityLogin,
   type MunicipalityActionState,
 } from '@/app/biblioteca/admin/(dashboard)/municipios/actions';
+import { ProgramPicker, type PickerProgram } from '@/components/library/admin/ProgramPicker';
 
 const initialState: MunicipalityActionState = { error: null, success: false };
 
 const fieldClasses =
   'w-full px-4 py-2.5 rounded-bib-md text-sm bg-white border border-bib-border-light text-bib-text-light-primary placeholder:text-bib-text-light-muted focus:outline-none focus:ring-2 focus:ring-bib-blue/30 focus:border-transparent transition-shadow';
 
-export function CreateMunicipalityForm() {
+export function CreateMunicipalityForm({ programs }: { programs: PickerProgram[] }) {
   const [state, formAction, pending] = useActionState(createMunicipalityLogin, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -74,6 +75,13 @@ export function CreateMunicipalityForm() {
           </button>
         </div>
       </div>
+
+      <ProgramPicker
+        programs={programs}
+        idPrefix="novo-municipio"
+        legend="Programas liberados"
+        hint="O município verá apenas os programas marcados aqui. Dá para mudar depois, na lista ao lado."
+      />
 
       {state.error && (
         <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-bib-md text-sm text-red-700">
