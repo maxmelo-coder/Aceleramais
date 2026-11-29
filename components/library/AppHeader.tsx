@@ -19,7 +19,9 @@ interface NavProgram {
 
 interface AppHeaderProps {
   programs: NavProgram[];
-  municipalityName: string | null;
+  /** Nome já resolvido pelo layout (ver `resolveAccountName`) — o cabeçalho
+   *  apenas exibe, não decide rótulo de papel. */
+  municipalityName: string;
   isAdmin: boolean;
   logoutAction: () => Promise<void>;
 }
@@ -253,7 +255,7 @@ export function AppHeader({ programs, municipalityName, isAdmin, logoutAction }:
         Pular para o conteúdo
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-bib-border-light bg-white">
+      <header className="sticky top-0 z-30 border-b border-bib-border-light bg-white/85 backdrop-blur-md supports-[backdrop-filter]:bg-white/75">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -283,10 +285,10 @@ export function AppHeader({ programs, municipalityName, isAdmin, logoutAction }:
               onChange={e => setQuery(e.target.value)}
               placeholder="Buscar livros por título ou autor…"
               aria-label="Buscar livros por título ou autor"
-              className="w-full pl-9 pr-3 py-2 rounded-bib-md text-sm bg-white border border-bib-border-light text-bib-text-light-primary placeholder:text-bib-text-light-muted focus:outline-none focus:ring-2 focus:ring-bib-teal/40 focus:border-bib-teal/40 transition-shadow"
+              className="w-full rounded-full border border-bib-border-light bg-bib-gray-bg/70 py-2 pl-9 pr-3 text-sm text-bib-text-light-primary placeholder:text-bib-text-light-muted transition-all duration-300 ease-bib-out hover:border-bib-border-strong focus:border-bib-teal/50 focus:bg-white focus:shadow-bib-md focus:outline-none focus:ring-4 focus:ring-bib-teal/12"
             />
             {(query.trim().length >= 2) && (
-              <div className="absolute z-40 mt-2 left-0 right-0 rounded-bib-md border border-bib-border-light bg-white shadow-bib-glass overflow-hidden max-h-80 overflow-y-auto">
+              <div className="absolute z-40 mt-2 left-0 right-0 rounded-bib-lg border border-bib-border-light bg-white shadow-bib-glass overflow-hidden max-h-80 overflow-y-auto">
                 {searchResultsPanel}
               </div>
             )}
@@ -310,13 +312,13 @@ export function AppHeader({ programs, municipalityName, isAdmin, logoutAction }:
 
             <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-bib-border-light">
               <span
-                className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-white bg-bib-teal shrink-0"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-white bg-gradient-to-br from-bib-teal to-bib-blue shadow-bib-sm ring-1 ring-white/50 shrink-0"
                 aria-hidden="true"
               >
                 {initial}
               </span>
               <span className="text-sm text-bib-text-light-secondary max-w-[160px] truncate">
-                {municipalityName || 'Administrador'}
+                {municipalityName}
               </span>
             </div>
 
@@ -427,6 +429,45 @@ export function AppHeader({ programs, municipalityName, isAdmin, logoutAction }:
             })}
           </div>
         </nav>
+
+        {/* Programas — faixa rolável, só no mobile. No desktop eles vivem no
+            dropdown "Biblioteca"; no celular, onde tudo ficava atrás do
+            hambúrguer, cada prateleira passa a estar a um toque. */}
+        {programs.length > 0 && (
+          <nav aria-label="Programas" className="md:hidden border-t border-bib-border-light">
+            <div className="bib-scroll-x flex gap-2 overflow-x-auto px-4 py-2.5">
+              {programs.map(program => {
+                const href = `/biblioteca/programa/${program.slug}`;
+                const isActive = isLinkActive(href);
+                const accent = program.accent_color || '#009CA4';
+                return (
+                  <Link
+                    key={program.id}
+                    href={href}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`shrink-0 snap-start rounded-full border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-bib-teal/50 ${
+                      isActive
+                        ? 'border-transparent text-white shadow-bib-sm'
+                        : 'border-bib-border-light bg-white text-bib-text-light-secondary'
+                    }`}
+                    style={isActive ? { backgroundColor: accent } : undefined}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      {!isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: accent }}
+                        />
+                      )}
+                      {program.name}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* Menu mobile — drawer com navegação, identidade do município e logout */}
@@ -473,7 +514,7 @@ export function AppHeader({ programs, municipalityName, isAdmin, logoutAction }:
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-bib-text-light-primary truncate">
-                    {municipalityName || 'Administrador'}
+                    {municipalityName}
                   </p>
                   {isAdmin && (
                     <span className="inline-block mt-0.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-bib-orange/10 text-bib-orange">

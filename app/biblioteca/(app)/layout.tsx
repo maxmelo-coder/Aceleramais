@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { libraryLogout } from '@/app/biblioteca/logout-action';
 import { bibFontVariables } from '@/lib/library/fonts';
 import { AppHeader } from '@/components/library/AppHeader';
+import { resolveAccountName } from '@/lib/library/identity';
 import { AIFloatingButton } from '@/components/library/ia/AIFloatingButton';
 
 export default async function LibraryAppLayout({ children }: { children: React.ReactNode }) {
@@ -29,14 +30,14 @@ export default async function LibraryAppLayout({ children }: { children: React.R
 
   return (
     <div className={bibFontVariables} style={{ fontFamily: 'var(--font-bib-sans)' }}>
-      <div className="min-h-screen bg-bib-gray-bg">
+      <div className="bib-app-canvas min-h-screen">
         <AppHeader
           programs={programs ?? []}
-          municipalityName={profile?.municipality_name ?? null}
+          municipalityName={resolveAccountName(user, profile)}
           isAdmin={profile?.role === 'admin'}
           logoutAction={logoutForMunicipality}
         />
-        <main id="library-main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <main id="library-main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
           {children}
         </main>
         <AIFloatingButton />

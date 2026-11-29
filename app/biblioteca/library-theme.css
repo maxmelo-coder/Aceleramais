@@ -15,3 +15,113 @@
   --color-lib-alert: #B45309;
   --color-lib-error: #C73535;
 }
+
+@theme inline {
+  /* Elevação dedicada às capas de livro — sombra curta e densa em repouso,
+     projetada e difusa no hover, imitando um objeto que sai da prateleira. */
+  --shadow-bib-book: 0 1px 2px rgb(7 36 65 / 10%), 0 3px 8px -2px rgb(7 36 65 / 8%);
+  --shadow-bib-book-hover:
+    0 2px 4px rgb(7 36 65 / 8%), 0 18px 36px -12px rgb(7 36 65 / 30%),
+    0 6px 14px -6px rgb(7 36 65 / 14%);
+  --shadow-bib-card-hover: 0 1px 2px rgb(7 36 65 / 6%), 0 16px 32px -12px rgb(7 36 65 / 20%);
+
+  /* Raio maior, para superfícies de página (banners, painéis de seção). */
+  --radius-bib-2xl: 20px;
+}
+
+/* Fundo da área autenticada — em vez de um cinza chapado, duas manchas de
+   luz muito suaves (teal e laranja da marca) presas ao topo da página. */
+.bib-app-canvas {
+  background-color: var(--color-bib-gray-bg);
+  background-image:
+    radial-gradient(60rem 32rem at 12% -8%, rgb(0 156 164 / 10%), transparent 60%),
+    radial-gradient(48rem 28rem at 92% -4%, rgb(254 101 9 / 7%), transparent 62%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Brilho que atravessa a capa no hover — a "varredura" de luz do card. */
+@keyframes bib-sheen {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(240%) skewX(-18deg); }
+}
+
+.bib-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0%) 35%,
+    rgb(255 255 255 / 38%) 50%,
+    rgb(255 255 255 / 0%) 65%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  opacity: 0;
+}
+
+.group:hover .bib-sheen::after {
+  opacity: 1;
+  animation: bib-sheen 900ms var(--ease-bib-out) forwards;
+}
+
+/* Lombada — faixa vertical escura na borda esquerda da capa, com um fio de
+   luz logo ao lado, que dá volume de livro físico a uma imagem plana. */
+.bib-spine::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 10%;
+  max-width: 14px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgb(7 36 65 / 30%) 0%,
+    rgb(7 36 65 / 12%) 45%,
+    rgb(255 255 255 / 22%) 78%,
+    rgb(255 255 255 / 0%) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .bib-sheen::after { animation: none; opacity: 0; }
+  .bib-app-canvas { background-attachment: scroll; }
+}
+
+/* Entrada das seções do acervo — sobem 14px e revelam uma única vez. Sob
+   prefers-reduced-motion a classe já nasce neutra, sem depender de JS. */
+.bib-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 520ms var(--ease-bib-out),
+    transform 520ms var(--ease-bib-out);
+}
+
+.bib-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bib-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Faixa rolável (programas no mobile) sem barra de rolagem visível. */
+.bib-scroll-x {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+}
+
+.bib-scroll-x::-webkit-scrollbar {
+  display: none;
+}
