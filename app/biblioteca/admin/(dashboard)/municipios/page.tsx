@@ -2,6 +2,7 @@ import { AlertTriangle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { CreateMunicipalityForm } from '@/components/library/admin/CreateMunicipalityForm';
+import { MunicipalityProgramsForm } from '@/components/library/admin/MunicipalityProgramsForm';
 import { ResetPasswordButton } from '@/components/library/admin/ResetPasswordButton';
 
 export default async function MunicipiosPage() {
@@ -11,6 +12,33 @@ export default async function MunicipiosPage() {
     .select('id, municipality_name, created_at')
     .eq('role', 'municipality')
     .order('municipality_name');
+
+  // Programas disponíveis para liberar, com a contagem de livros publicados —
+  // o admin decide melhor vendo quanto conteúdo há em cada prateleira.
+  const [{ data: programs }, { data: publishedBooks }, { data: grants }] = await Promise.all([
+    supabase.from('library_programs').select('id, name, accent_color').order('sort_order'),
+    supabase.from('library_books').select('program_id').eq('status', 'published'),
+    supabase.from('library_municipality_programs').select('municipality_id, program_id'),
+  ]);
+
+  const bookCountByProgram = new Map<string, number>();
+  for (const book of publishedBooks ?? []) {
+    bookCountByProgram.set(book.program_id, (bookCountByProgram.get(book.program_id) ?? 0) + 1);
+  }
+
+  const pickerPrograms = (programs ?? []).map(program => ({
+    id: program.id,
+    name: program.name,
+    accent_color: program.accent_color,
+    bookCount: bookCountByProgram.get(program.id) ?? 0,
+  }));
+
+  const grantedByMunicipality = new Map<string, string[]>();
+  for (const grant of grants ?? []) {
+    const list = grantedByMunicipality.get(grant.municipality_id) ?? [];
+    list.push(grant.program_id);
+    grantedByMunicipality.set(grant.municipality_id, list);
+  }
 
   let emailById = new Map<string, string>();
   let serviceRoleMissing = false;
@@ -49,7 +77,7 @@ export default async function MunicipiosPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div>
-          {!serviceRoleMissing && <CreateMunicipalityForm />}
+          {!serviceRoleMissing && <CreateMunicipalityForm programs={pickerPrograms} />}
         </div>
 
         <div className="rounded-bib-lg border border-bib-border-light bg-white overflow-hidden h-fit">
@@ -59,24 +87,36 @@ export default async function MunicipiosPage() {
                 <tr>
                   <th className="text-left px-5 py-3 font-medium">Município</th>
                   <th className="text-left px-5 py-3 font-medium">E-mail</th>
+                  <th className="text-left px-5 py-3 font-medium">Programas</th>
                   <th className="text-right px-5 py-3 font-medium">Ação</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-bib-border-light">
-                {(profiles ?? []).map(profile => (
-                  <tr key={profile.id} className="hover:bg-bib-gray-bg/60 transition-colors">
-                    <td className="px-5 py-3 text-bib-text-light-primary font-medium">
-                      {profile.municipality_name ?? '—'}
-                    </td>
-                    <td className="px-5 py-3 text-bib-text-light-secondary">{emailById.get(profile.id) ?? '—'}</td>
-                    <td className="px-5 py-3 text-right">
-                      {!serviceRoleMissing && <ResetPasswordButton userId={profile.id} />}
-                    </td>
-                  </tr>
-                ))}
+                {(profiles ?? []).map(profile => {
+                  const granted = grantedByMunicipality.get(profile.id) ?? [];
+                  return (
+                    <tr key={profile.id} className="hover:bg-bib-gray-bg/60 transition-colors align-top">
+                      <td className="px-5 py-3 text-bib-text-light-primary font-medium">
+                        {profile.municipality_name ?? '—'}
+                      </td>
+                      <td className="px-5 py-3 text-bib-text-light-secondary">{emailById.get(profile.id) ?? '—'}</td>
+                      <td className="px-5 py-3">
+                        <MunicipalityProgramsForm
+                          userId={profile.id}
+                          municipalityName={profile.municipality_name ?? 'município'}
+                          programs={pickerPrograms}
+                          grantedIds={granted}
+                        />
+                      </td>
+                      <td className="px-5 py-3 text-right">
+                        {!serviceRoleMissing && <ResetPasswordButton userId={profile.id} />}
+                      </td>
+                    </tr>
+                  );
+                })}
                 {(profiles ?? []).length === 0 && (
                   <tr>
-                    <td colSpan={3} className="px-5 py-8 text-center text-bib-text-light-muted">
+                    <td colSpan={4} className="px-5 py-8 text-center text-bib-text-light-muted">
                       Nenhum município cadastrado ainda.
                     </td>
                   </tr>

@@ -231,7 +231,7 @@ export default async function LibraryHomePage() {
         </div>
 
         {(programs ?? []).length === 0 && (
-          <EmptyState icon={Library} title="Nenhum programa cadastrado ainda." />
+          <EmptyState icon={Library} title="Nenhum programa disponível para este acesso ainda." />
         )}
       </Reveal>
     </div>
